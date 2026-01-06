@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HuertoClean - Control de Limpieza</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding-bottom: 60px;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #0d6efd 0%, #0b5ed7 100%);
+            color: white;
+            min-height: 100vh;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            border-radius: 5px;
+            margin: 5px 0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                z-index: 1000;
+            }
+            
+            .sidebar .nav {
+                flex-direction: row !important;
+                justify-content: space-around;
+                padding: 10px 0;
+            }
+            
+            .sidebar .nav-link {
+                flex-direction: column;
+                align-items: center;
+                font-size: 0.8rem;
+                padding: 8px 5px;
+                margin: 0;
+            }
+            
+            .sidebar .nav-link span {
+                display: none;
+            }
+            
+            .sidebar .nav-link i {
+                font-size: 1.2rem;
+                margin-bottom: 3px;
+            }
+            
+            body {
+                padding-bottom: 80px;
+            }
+        }
+        
+        .badge-categoria {
+            font-size: 0.75em;
+            padding: 3px 8px;
+        }
+        
+        .btn-action {
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navegación Superior -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#" onclick="app.showDashboard()">
+                <i class="bi bi-bucket-fill me-2"></i>
+                HuertoClean
+                <small class="d-none d-md-inline ms-2">Colegio Nuestra Señora del Huerto</small>
+            </a>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3 d-none d-md-inline" id="current-date"></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-2 col-md-3 sidebar">
+                <div class="d-flex flex-column flex-shrink-0 p-3 h-100">
+                    <div class="text-center mb-4 mt-2">
+                        <div class="rounded-circle bg-white d-inline-flex align-items-center justify-content-center mb-2" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-bucket-fill text-primary" style="font-size: 2rem;"></i>
+                        </div>
+                        <h5 class="mb-0">Control de Limpieza</h5>
+                        <small class="text-white-50">Responsable del Área</small>
+                    </div>
+                    
+                    <hr class="text-white-50">
+                    
+                    <ul class="nav nav-pills flex-column mb-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" onclick="app.showDashboard()">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" onclick="app.showInventario()">
+                                <i class="bi bi-box-seam"></i>
+                                <span>Inventario</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" onclick="app.showEntregas()">
+                                <i class="bi bi-clipboard-check"></i>
+                                <span>Entregas</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" onclick="app.showOrdenanzas()">
+                                <i class="bi bi-people"></i>
+                                <span>Equipo de Limpieza</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" onclick="app.showReportes()">
+                                <i class="bi bi-file-text"></i>
+                                <span>Reportes</span>
+                            </a>
+                        </li>
+                    </ul>
+                    
+                    <hr class="text-white-50">
+                    
+                    <div class="mt-auto">
+                        <div class="alert alert-warning alert-sm p-2 mb-2">
+                            <small><i class="bi bi-exclamation-triangle"></i> <span id="alert-count">0</span> alertas</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenido Principal -->
+            <div class="col-lg-10 col-md-9 col-12">
+                <div class="p-3">
+                    <div id="content-area">
+                        <!-- El contenido se carga aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar items -->
+    <div class="modal fade" id="itemModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Nuevo Elemento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="itemForm">
+                        <input type="hidden" id="itemId">
+                        <div class="mb-3">
+                            <label class="form-label">Código *</label>
+                            <input type="text" class="form-control" id="codigo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Categoría *</label>
+                            <select class="form-select" id="categoria" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="consumible_rapido">Consumible Rápido</option>
+                                <option value="consumible_medio">Consumible Medio</option>
+                                <option value="duradero">Duradero</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stock Actual *</label>
+                                <input type="number" class="form-control" id="stock" required min="0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stock Mínimo *</label>
+                                <input type="number" class="form-control" id="stockMinimo" required min="0">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Unidad de Medida</label>
+                            <select class="form-select" id="unidad">
+                                <option value="unidad">Unidad</option>
+                                <option value="litro">Litro</option>
+                                <option value="kilo">Kilogramo</option>
+                                <option value="pack">Pack</option>
+                                <option value="metro">Metro</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ubicación</label>
+                            <input type="text" class="form-control" id="ubicacion">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="app.saveItem()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar ordenanza -->
+    <div class="modal fade" id="ordenanzaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalOrdenanzaTitle">Nuevo Miembro</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="ordenanzaForm">
+                        <input type="hidden" id="ordenanzaId">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo *</label>
+                            <input type="text" class="form-control" id="ordenanzaNombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">DNI *</label>
+                            <input type="text" class="form-control" id="ordenanzaDni" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="ordenanzaTelefono">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Correo Electrónico</label>
+                            <input type="email" class="form-control" id="ordenanzaEmail">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha de Ingreso</label>
+                            <input type="date" class="form-control" id="ordenanzaFechaIngreso" value="<?php echo date('Y-m-d'); ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Turno</label>
+                            <select class="form-select" id="ordenanzaTurno">
+                                <option value="mañana">Mañana</option>
+                                <option value="tarde">Tarde</option>
+                                <option value="noche">Noche</option>
+                                <option value="completo">Completo</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Observaciones</label>
+                            <textarea class="form-control" id="ordenanzaObservaciones" rows="2"></textarea>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="ordenanzaActivo" checked>
+                            <label class="form-check-label" for="ordenanzaActivo">Activo</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="app.saveOrdenanza()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ====================
+        // APLICACIÓN PRINCIPAL
+        // ====================
+        class HuertoCleanApp {
+            constructor() {
+                this.inventario = this.loadData('inventario') || this.getDefaultInventario();
+                this.entregas = this.loadData('entregas') || [];
+                this.ordenanzas = this.loadData('ordenanzas') || this.getDefaultOrdenanzas();
+                this.currentEntregaItems = [];
+                this.init();
+            }
+
+            init() {
+                this.updateDate();
+                this.showDashboard();
+                this.checkAlerts();
+                this.setupAutoSave();
+            }
+
+            // ====================
+            // DATOS POR DEFECTO
+            // ====================
+            getDefaultInventario() {
+                return [
+                    {
+                        id: 1,
+                        codigo: 'LAV-001',
+                        nombre: 'Lavandina',
+                        categoria: 'consumible_rapido',
+                        stock: 15,
+                        stockMinimo: 5,
+                        unidad: 'litro',
+                        ubicacion: 'Depósito A'
+                    },
+                    {
+                        id: 2,
+                        codigo: 'DET-001',
+                        nombre: 'Detergente',
+                        categoria: 'consumible_rapido',
+                        stock: 8,
+                        stockMinimo: 3,
+                        unidad: 'litro',
+                        ubicacion: 'Depósito A'
+                    },
+                    {
+                        id: 3,
+                        codigo: 'TRP-001',
+                        nombre: 'Trapo de Piso',
+                        categoria: 'consumible_medio',
+                        stock: 25,
+                        stockMinimo: 10,
+                        unidad: 'unidad',
+                        ubicacion: 'Depósito B'
+                    },
+                    {
+                        id: 4,
+                        codigo: 'ESC-001',
+                        nombre: 'Escoba',
+                        categoria: 'duradero',
+                        stock: 12,
+                        stockMinimo: 2,
+                        unidad: 'unidad',
+                        ubicacion: 'Depósito C'
+                    },
+                    {
+                        id: 5,
+                        codigo: 'BAL-001',
+                        nombre: 'Balde',
+                        categoria: 'duradero',
+                        stock: 8,
+                        stockMinimo: 2,
+                        unidad: 'unidad',
+                        ubicacion: 'Depósito C'
+                    }
+                ];
+            }
+
+            getDefaultOrdenanzas() {
+                return [
+                    { 
+                        id: 1, 
+                        nombre: 'Juan Pérez', 
+                        dni: '30123456', 
+                        telefono: '351-1234567',
+                        email: 'juan@colegio.edu.ar',
+                        fechaIngreso: '2023-01-15',
+                        turno: 'mañana',
+                        observaciones: 'Responsable del edificio principal',
+                        activo: true 
+                    },
+                    { 
+                        id: 2, 
+                        nombre: 'María Gómez', 
+                        dni: '28987654', 
+                        telefono: '351-7654321',
+                        email: 'maria@colegio.edu.ar',
+                        fechaIngreso: '2022-03-20',
+                        turno: 'tarde',
+                        observaciones: 'Encargada de aulas',
+                        activo: true 
+                    },
+                    { 
+                        id: 3, 
+                        nombre: 'Carlos Rodríguez', 
+                        dni: '32123456', 
+                        telefono: '351-5555555',
+                        email: 'carlos@colegio.edu.ar',
+                        fechaIngreso: '2023-06-10',
+                        turno: 'noche',
+                        observaciones: 'Limpieza general',
+                        activo: true 
+                    }
+                ];
+            }
+
+            // ====================
+            // GESTIÓN DE DATOS
+            // ====================
+            loadData(key) {
+                const data = localStorage.getItem(`huertoclean_${key}`);
+                return data ? JSON.parse(data) : null;
+            }
+
+            saveData(key, data) {
+                localStorage.setItem(`huertoclean_${key}`, JSON.stringify(data));
+                this.checkAlerts();
+            }
+
+            setupAutoSave() {
+                // Guardar datos cada 30 segundos si hay cambios
+                setInterval(() => {
+                    this.saveData('inventario', this.inventario);
+                    this.saveData('entregas', this.entregas);
+                    this.saveData('ordenanzas', this.ordenanzas);
+                }, 30000);
+            }
+
+            // ====================
+            // VISTAS PRINCIPALES
+            // ====================
+            showDashboard() {
+                this.setActiveMenu('dashboard');
+                const stats = this.getStats();
+                
+                const html = `
+                    <div class="row mb-4">
+                        <div class="col-md-3 col-6">
+                            <div class="card stat-card action-card" onclick="app.showInventario()">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Total Elementos</h6>
+                                    <h3 class="card-title">${this.inventario.length}</h3>
+                                    <p class="card-text small">En inventario</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="card stat-card action-card" style="border-left-color: var(${stats.criticos > 0 ? '--danger-color' : '--success-color'})" onclick="app.showStockCritico()">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Stock Crítico</h6>
+                                    <h3 class="card-title ${stats.criticos > 0 ? 'text-danger' : 'text-success'}">${stats.criticos}</h3>
+                                    <p class="card-text small">Necesitan reposición</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="card stat-card action-card" style="border-left-color: var(--primary-color)" onclick="app.showEntregas()">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Entregas Hoy</h6>
+                                    <h3 class="card-title">${stats.entregasHoy}</h3>
+                                    <p class="card-text small">${new Date().toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="card stat-card action-card" style="border-left-color: var(--warning-color)" onclick="app.showOrdenanzas()">
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">Equipo Activo</h6>
+                                    <h3 class="card-title">${stats.ordenanzasActivos}</h3>
+                                    <p class="card-text small">En servicio</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Alertas de Stock</h5>
+                                    <button class="btn btn-sm btn-light" onclick="app.showInventario()">Ver Todo</button>
+                                </div>
+                                <div class="card-body p-0">
+                                    ${this.getStockAlertsHTML()}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <div class="card">
+                                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Últimas Entregas</h5>
+                                    <button class="btn btn-sm btn-light" onclick="app.showEntregas()">Ver Todo</button>
+                                </div>
+                                <div class="card-body p-0">
+                                    ${this.getRecentEntregasHTML()}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Acciones Rápidas</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-3 col-6">
+                                            <div class="card action-card h-100 border-primary" onclick="app.showNewEntrega()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-plus-circle display-6 text-primary d-block mb-3"></i>
+                                                    <h6>Nueva Entrega</h6>
+                                                    <small class="text-muted">Registrar entrega a equipo</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="card action-card h-100 border-success" onclick="app.showNewItem()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-box display-6 text-success d-block mb-3"></i>
+                                                    <h6>Agregar Item</h6>
+                                                    <small class="text-muted">Nuevo elemento al inventario</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="card action-card h-100 border-warning" onclick="app.showNewOrdenanza()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-person-plus display-6 text-warning d-block mb-3"></i>
+                                                    <h6>Nuevo Miembro</h6>
+                                                    <small class="text-muted">Agregar al equipo de limpieza</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="card action-card h-100 border-danger" onclick="app.exportBackup()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-download display-6 text-danger d-block mb-3"></i>
+                                                    <h6>Descargar Respaldo</h6>
+                                                    <small class="text-muted">Guardar todos los datos</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            showStockCritico() {
+                this.setActiveMenu('inventario');
+                const criticos = this.getStockCriticos();
+                
+                const html = `
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="bi bi-exclamation-triangle text-danger"></i> Stock Crítico</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" onclick="app.showInventario()">
+                                <i class="bi bi-arrow-left"></i> Volver al Inventario
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="app.exportStockCriticoTXT()">
+                                <i class="bi bi-file-text"></i> Exportar TXT
+                            </button>
+                        </div>
+                    </div>
+                    
+                    ${criticos.length === 0 ? `
+                        <div class="card">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-check-circle display-1 text-success mb-3"></i>
+                                <h3>¡Todo en orden!</h3>
+                                <p class="text-muted">No hay elementos con stock crítico.</p>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> Se necesitan reposiciones urgentes para ${criticos.length} elementos
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-danger">
+                                    <tr>
+                                        <th>Código</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría</th>
+                                        <th>Stock Actual</th>
+                                        <th>Stock Mínimo</th>
+                                        <th>Unidad</th>
+                                        <th>Ubicación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${criticos.map(item => `
+                                        <tr>
+                                            <td><strong>${item.codigo}</strong></td>
+                                            <td>${item.nombre}</td>
+                                            <td>
+                                                <span class="badge bg-${this.getCategoriaColor(item.categoria)}">
+                                                    ${this.getCategoriaNombre(item.categoria)}
+                                                </span>
+                                            </td>
+                                            <td class="text-danger fw-bold">${item.stock}</td>
+                                            <td>${item.stockMinimo}</td>
+                                            <td>${this.getUnidadNombre(item.unidad)}</td>
+                                            <td>${item.ubicacion || 'N/A'}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="app.editItem(${item.id})">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-success" onclick="app.ajustarStock(${item.id})">
+                                                    <i class="bi bi-plus-slash-minus"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `}
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            showInventario() {
+                this.setActiveMenu('inventario');
+                
+                const html = `
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="bi bi-box-seam"></i> Inventario de Elementos</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" onclick="app.showNewItem()">
+                                <i class="bi bi-plus-circle"></i> Nuevo Elemento
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="app.exportInventarioTXT()">
+                                <i class="bi bi-file-text"></i> Exportar TXT
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" placeholder="Buscar por nombre o código..." 
+                                       onkeyup="app.filterInventario(this.value)">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <select class="form-select" onchange="app.filterByCategory(this.value)">
+                                <option value="">Todas las categorías</option>
+                                <option value="consumible_rapido">Consumible Rápido</option>
+                                <option value="consumible_medio">Consumible Medio</option>
+                                <option value="duradero">Duradero</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Categoría</th>
+                                    <th>Stock</th>
+                                    <th>Mínimo</th>
+                                    <th>Unidad</th>
+                                    <th>Ubicación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventarioTable">
+                                ${this.getInventarioTableHTML()}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle"></i> Total: ${this.inventario.length} elementos registrados.
+                        ${this.getStockCriticos().length > 0 ? `
+                            <span class="text-danger ms-3">
+                                <i class="bi bi-exclamation-triangle"></i> ${this.getStockCriticos().length} con stock crítico
+                                <button class="btn btn-sm btn-outline-danger ms-2" onclick="app.showStockCritico()">
+                                    Ver detalles
+                                </button>
+                            </span>
+                        ` : ''}
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            showEntregas() {
+                this.setActiveMenu('entregas');
+                this.currentEntregaItems = [];
+                
+                const html = `
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="bi bi-clipboard-check"></i> Registro de Entregas</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" onclick="app.showNewEntrega()">
+                                <i class="bi bi-plus-circle"></i> Nueva Entrega
+                            </button>
+                            <button class="btn btn-outline-secondary" onclick="app.exportEntregasTXT()">
+                                <i class="bi bi-file-text"></i> Exportar TXT
+                            </button>
+                        </div>
+                    </div>
+                    
+                    ${this.entregas.length === 0 ? `
+                        <div class="card">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                                <h3>No hay entregas registradas</h3>
+                                <p class="text-muted mb-4">Comienza registrando tu primera entrega al equipo de limpieza.</p>
+                                <button class="btn btn-primary btn-lg" onclick="app.showNewEntrega()">
+                                    <i class="bi bi-plus-circle"></i> Crear Primera Entrega
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="card mb-4">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Historial de Entregas</h5>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Fecha</th>
+                                                        <th>Ordenanza</th>
+                                                        <th>Elementos</th>
+                                                        <th>Observaciones</th>
+                                                        <th>Acciones</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    ${this.getEntregasTableHTML()}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-lg-4">
+                                <div class="card">
+                                    <div class="card-header bg-success text-white">
+                                        <h5 class="mb-0">Estadísticas</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <h6>Entregas este mes:</h6>
+                                            <h3 class="text-primary">${this.getEntregasEsteMes().length}</h3>
+                                        </div>
+                                        <div class="mb-3">
+                                            <h6>Elementos más entregados:</h6>
+                                            ${this.getTopElementosHTML()}
+                                        </div>
+                                        <div>
+                                            <h6>Próximas reposiciones:</h6>
+                                            <div class="list-group">
+                                                ${this.getProximasReposicionesHTML()}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `}
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            showNewEntrega() {
+                const ordenanzasOptions = this.ordenanzas
+                    .filter(o => o.activo)
+                    .map(o => `<option value="${o.id}">${o.nombre} (DNI: ${o.dni})</option>`)
+                    .join('');
+                
+                const inventarioOptions = this.inventario
+                    .filter(item => item.stock > 0)
+                    .map(item => `
+                        <option value="${item.id}" data-stock="${item.stock}">
+                            ${item.codigo} - ${item.nombre} (Stock: ${item.stock} ${this.getUnidadNombre(item.unidad)})
+                        </option>
+                    `).join('');
+                
+                const html = `
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0"><i class="bi bi-clipboard-plus"></i> Nueva Entrega</h4>
+                        </div>
+                        <div class="card-body">
+                            <form id="entregaForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Miembro del Equipo *</label>
+                                        <select class="form-select" id="entregaOrdenanza" required>
+                                            <option value="">Seleccionar miembro...</option>
+                                            ${ordenanzasOptions}
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Fecha de Entrega *</label>
+                                        <input type="date" class="form-control" id="entregaFecha" 
+                                               value="${new Date().toISOString().split('T')[0]}" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Observaciones</label>
+                                    <textarea class="form-control" id="entregaObservaciones" rows="2" placeholder="Ej: Para limpieza de aulas del edificio principal..."></textarea>
+                                </div>
+                                
+                                <hr>
+                                
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5>Elementos a Entregar</h5>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="app.addEntregaItem()">
+                                        <i class="bi bi-plus"></i> Agregar Elemento
+                                    </button>
+                                </div>
+                                
+                                <div class="table-responsive mb-3">
+                                    <table class="table table-sm" id="itemsEntregaTable">
+                                        <thead>
+                                            <tr>
+                                                <th>Elemento</th>
+                                                <th>Cantidad</th>
+                                                <th>Stock Disp.</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="entregaItemsBody">
+                                            <!-- Items se agregarán aquí dinámicamente -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div id="noItemsMessage" class="alert alert-warning ${this.currentEntregaItems.length > 0 ? 'd-none' : ''}">
+                                    <i class="bi bi-exclamation-triangle"></i> No hay elementos agregados. Presione "Agregar Elemento" para comenzar.
+                                </div>
+                                
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-secondary" onclick="app.showEntregas()">
+                                        <i class="bi bi-arrow-left"></i> Cancelar
+                                    </button>
+                                    <button type="button" class="btn btn-success" onclick="app.finalizarEntrega()">
+                                        <i class="bi bi-check-circle"></i> Finalizar Entrega
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Modal para seleccionar elemento -->
+                    <div class="modal fade" id="selectItemModal" tabindex="-1">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Seleccionar Elemento</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <select class="form-select mb-3" id="selectItem">
+                                        <option value="">Seleccionar elemento...</option>
+                                        ${inventarioOptions}
+                                    </select>
+                                    <div class="mb-3">
+                                        <label class="form-label">Cantidad *</label>
+                                        <input type="number" class="form-control" id="selectCantidad" min="1" value="1">
+                                        <small class="text-muted" id="stockDisponible"></small>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-primary" onclick="app.addSelectedItem()">Agregar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+                
+                // Inicializar modal
+                this.initSelectItemModal();
+            }
+
+            initSelectItemModal() {
+                const selectItem = document.getElementById('selectItem');
+                if (selectItem) {
+                    selectItem.addEventListener('change', function() {
+                        const selectedOption = this.options[this.selectedIndex];
+                        const stock = selectedOption.getAttribute('data-stock');
+                        const stockDisponible = document.getElementById('stockDisponible');
+                        if (stockDisponible) {
+                            stockDisponible.textContent = `Stock disponible: ${stock}`;
+                            document.getElementById('selectCantidad').max = stock;
+                        }
+                    });
+                }
+            }
+
+            showOrdenanzas() {
+                this.setActiveMenu('ordenanzas');
+                
+                const html = `
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="bi bi-people"></i> Equipo de Limpieza</h2>
+                        <button class="btn btn-primary" onclick="app.showNewOrdenanza()">
+                            <i class="bi bi-person-plus"></i> Nuevo Miembro
+                        </button>
+                    </div>
+                    
+                    <div class="row">
+                        ${this.ordenanzas.map(ordenanza => `
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card h-100 ${ordenanza.activo ? '' : 'border-warning'}">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="card-title mb-0">${ordenanza.nombre}</h5>
+                                            <span class="badge bg-${ordenanza.activo ? 'success' : 'warning'}">
+                                                ${ordenanza.activo ? 'Activo' : 'Inactivo'}
+                                            </span>
+                                        </div>
+                                        <p class="card-text">
+                                            <i class="bi bi-person-badge"></i> DNI: ${ordenanza.dni}<br>
+                                            ${ordenanza.telefono ? `<i class="bi bi-telephone"></i> Tel: ${ordenanza.telefono}<br>` : ''}
+                                            ${ordenanza.email ? `<i class="bi bi-envelope"></i> Email: ${ordenanza.email}<br>` : ''}
+                                            <i class="bi bi-calendar"></i> Ingreso: ${new Date(ordenanza.fechaIngreso).toLocaleDateString()}<br>
+                                            <i class="bi bi-clock"></i> Turno: ${this.getTurnoNombre(ordenanza.turno)}<br>
+                                            <i class="bi bi-box-seam"></i> Entregas: ${this.getElementosPorOrdenanza(ordenanza.id).length}
+                                        </p>
+                                        ${ordenanza.observaciones ? `
+                                            <div class="alert alert-light py-2 mt-2 mb-3">
+                                                <small><i class="bi bi-chat-text"></i> ${ordenanza.observaciones}</small>
+                                            </div>
+                                        ` : ''}
+                                        <div class="btn-group w-100">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="app.editOrdenanza(${ordenanza.id})">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-${ordenanza.activo ? 'warning' : 'success'}" 
+                                                    onclick="app.toggleOrdenanza(${ordenanza.id})">
+                                                <i class="bi bi-power"></i> ${ordenanza.activo ? 'Desactivar' : 'Activar'}
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info" onclick="app.showHistorialOrdenanza(${ordenanza.id})">
+                                                <i class="bi bi-clock-history"></i> Historial
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    ${this.ordenanzas.length === 0 ? `
+                        <div class="card">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-people display-1 text-muted mb-3"></i>
+                                <h3>No hay miembros en el equipo</h3>
+                                <p class="text-muted mb-4">Comienza agregando los miembros del equipo de limpieza.</p>
+                                <button class="btn btn-primary btn-lg" onclick="app.showNewOrdenanza()">
+                                    <i class="bi bi-person-plus"></i> Agregar Primer Miembro
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            showReportes() {
+                this.setActiveMenu('reportes');
+                
+                const html = `
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h3 class="mb-0"><i class="bi bi-file-text"></i> Generar Reportes</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-4">
+                                        <div class="col-md-4">
+                                            <div class="card h-100 action-card" onclick="app.exportInventarioTXT()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-box-seam display-4 text-primary mb-3"></i>
+                                                    <h5>Inventario Completo</h5>
+                                                    <p class="text-muted">Listado completo de elementos con stock actual</p>
+                                                    <div class="d-grid">
+                                                        <button class="btn btn-primary">
+                                                            <i class="bi bi-file-text"></i> Generar TXT
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4">
+                                            <div class="card h-100 action-card" onclick="app.exportEntregasTXT()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-clipboard-check display-4 text-success mb-3"></i>
+                                                    <h5>Registro de Entregas</h5>
+                                                    <p class="text-muted">Historial completo de entregas</p>
+                                                    <div class="d-grid">
+                                                        <button class="btn btn-success">
+                                                            <i class="bi bi-file-text"></i> Generar TXT
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-md-4">
+                                            <div class="card h-100 action-card" onclick="app.exportStockCriticoTXT()">
+                                                <div class="card-body text-center py-4">
+                                                    <i class="bi bi-exclamation-triangle display-4 text-danger mb-3"></i>
+                                                    <h5>Stock Crítico</h5>
+                                                    <p class="text-muted">Elementos que necesitan reposición urgente</p>
+                                                    <div class="d-grid">
+                                                        <button class="btn btn-danger">
+                                                            <i class="bi bi-file-text"></i> Generar TXT
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h4 class="mb-0"><i class="bi bi-graph-up"></i> Estadísticas</h4>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h5>Consumo por Categoría</h5>
+                                            <div id="categoriaStats">
+                                                ${this.getCategoriaStatsHTML()}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Top Elementos más entregados</h5>
+                                            <div id="topElementosStats">
+                                                ${this.getTopElementosStatsHTML()}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            // ====================
+            // MÉTODOS AUXILIARES
+            // ====================
+            getStats() {
+                const hoy = new Date().toDateString();
+                const entregasHoy = this.entregas.filter(e => 
+                    new Date(e.fecha).toDateString() === hoy
+                ).length;
+                
+                return {
+                    criticos: this.getStockCriticos().length,
+                    entregasHoy: entregasHoy,
+                    ordenanzasActivos: this.ordenanzas.filter(o => o.activo).length
+                };
+            }
+
+            getCategoriaColor(categoria) {
+                const colores = {
+                    'consumible_rapido': 'danger',
+                    'consumible_medio': 'warning',
+                    'duradero': 'success'
+                };
+                return colores[categoria] || 'secondary';
+            }
+
+            getCategoriaNombre(categoria) {
+                const nombres = {
+                    'consumible_rapido': 'Consumible Rápido',
+                    'consumible_medio': 'Consumible Medio',
+                    'duradero': 'Duradero'
+                };
+                return nombres[categoria] || categoria;
+            }
+
+            getUnidadNombre(unidad) {
+                const nombres = {
+                    'unidad': 'Unidad',
+                    'litro': 'Litro',
+                    'kilo': 'Kilogramo',
+                    'pack': 'Pack',
+                    'metro': 'Metro'
+                };
+                return nombres[unidad] || unidad;
+            }
+
+            getTurnoNombre(turno) {
+                const nombres = {
+                    'mañana': 'Mañana',
+                    'tarde': 'Tarde',
+                    'noche': 'Noche',
+                    'completo': 'Completo'
+                };
+                return nombres[turno] || turno;
+            }
+
+            getStockAlertsHTML() {
+                const criticos = this.getStockCriticos();
+                if (criticos.length === 0) {
+                    return `
+                        <div class="p-3 text-center text-success">
+                            <i class="bi bi-check-circle display-4"></i>
+                            <p class="mt-2 mb-0">¡Todo en orden! No hay stock crítico.</p>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <div class="list-group list-group-flush">
+                        ${criticos.slice(0, 5).map(item => `
+                            <div class="list-group-item list-group-item-danger">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">${item.nombre}</h6>
+                                    <small>Código: ${item.codigo}</small>
+                                </div>
+                                <p class="mb-1">Stock: ${item.stock} | Mínimo: ${item.stockMinimo}</p>
+                                <small><i class="bi bi-geo-alt"></i> ${item.ubicacion}</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            getRecentEntregasHTML() {
+                const recientes = this.entregas
+                    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+                    .slice(0, 5);
+                
+                if (recientes.length === 0) {
+                    return `
+                        <div class="p-3 text-center text-muted">
+                            <i class="bi bi-inbox display-4"></i>
+                            <p class="mt-2 mb-0">No hay entregas registradas aún.</p>
+                        </div>
+                    `;
+                }
+                
+                return `
+                    <div class="list-group list-group-flush">
+                        ${recientes.map(entrega => {
+                            const ordenanza = this.ordenanzas.find(o => o.id === entrega.ordenanzaId);
+                            return `
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">${ordenanza?.nombre || 'Desconocido'}</h6>
+                                        <small>${new Date(entrega.fecha).toLocaleDateString()}</small>
+                                    </div>
+                                    <p class="mb-1">${entrega.items.length} elementos entregados</p>
+                                    <small class="text-muted">${entrega.observaciones || 'Sin observaciones'}</small>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            getInventarioTableHTML() {
+                return this.inventario.map(item => {
+                    const esCritico = item.stock <= item.stockMinimo;
+                    return `
+                        <tr class="${esCritico ? 'table-danger' : ''}">
+                            <td><strong>${item.codigo}</strong></td>
+                            <td>${item.nombre}</td>
+                            <td>
+                                <span class="badge bg-${this.getCategoriaColor(item.categoria)}">
+                                    ${this.getCategoriaNombre(item.categoria)}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="${esCritico ? 'text-danger fw-bold' : ''}">
+                                    ${item.stock}
+                                </span>
+                            </td>
+                            <td>${item.stockMinimo}</td>
+                            <td>${this.getUnidadNombre(item.unidad)}</td>
+                            <td>${item.ubicacion || 'N/A'}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary btn-action" onclick="app.editItem(${item.id})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-success btn-action" onclick="app.ajustarStock(${item.id})">
+                                        <i class="bi bi-plus-slash-minus"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-action" onclick="app.deleteItem(${item.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            getEntregasTableHTML() {
+                return this.entregas
+                    .sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+                    .map(entrega => {
+                        const ordenanza = this.ordenanzas.find(o => o.id === entrega.ordenanzaId);
+                        return `
+                            <tr>
+                                <td>${new Date(entrega.fecha).toLocaleDateString()}</td>
+                                <td>${ordenanza?.nombre || 'Desconocido'}</td>
+                                <td>${entrega.items.length} elementos</td>
+                                <td>${entrega.observaciones || '-'}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" onclick="app.verDetalleEntrega(${entrega.id})">
+                                        <i class="bi bi-eye"></i> Ver
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="app.exportEntregaTXT(${entrega.id})">
+                                        <i class="bi bi-file-text"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+            }
+
+            getStockCriticos() {
+                return this.inventario.filter(item => item.stock <= item.stockMinimo);
+            }
+
+            getEntregasEsteMes() {
+                const hoy = new Date();
+                const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                return this.entregas.filter(entrega => 
+                    new Date(entrega.fecha) >= inicioMes
+                );
+            }
+
+            getTopElementosHTML() {
+                const entregasPorElemento = {};
+                this.entregas.forEach(entrega => {
+                    entrega.items.forEach(item => {
+                        if (!entregasPorElemento[item.elementoId]) {
+                            entregasPorElemento[item.elementoId] = 0;
+                        }
+                        entregasPorElemento[item.elementoId] += item.cantidad;
+                    });
+                });
+                
+                const top = Object.entries(entregasPorElemento)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 3)
+                    .map(([id, cantidad]) => {
+                        const elemento = this.inventario.find(e => e.id == id);
+                        return elemento ? { ...elemento, cantidad } : null;
+                    })
+                    .filter(Boolean);
+                
+                if (top.length === 0) return '<p class="text-muted">No hay datos aún.</p>';
+                
+                return `
+                    <div class="list-group">
+                        ${top.map(item => `
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <span>${item.nombre}</span>
+                                    <span class="badge bg-primary">${item.cantidad} ${this.getUnidadNombre(item.unidad)}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // ====================
+            // GESTIÓN DE INVENTARIO
+            // ====================
+            showNewItem() {
+                document.getElementById('modalTitle').textContent = 'Nuevo Elemento';
+                document.getElementById('itemForm').reset();
+                document.getElementById('itemId').value = '';
+                
+                const modal = new bootstrap.Modal(document.getElementById('itemModal'));
+                modal.show();
+            }
+
+            editItem(id) {
+                const item = this.inventario.find(i => i.id === id);
+                if (!item) return;
+                
+                document.getElementById('modalTitle').textContent = 'Editar Elemento';
+                document.getElementById('itemId').value = item.id;
+                document.getElementById('codigo').value = item.codigo;
+                document.getElementById('nombre').value = item.nombre;
+                document.getElementById('categoria').value = item.categoria;
+                document.getElementById('stock').value = item.stock;
+                document.getElementById('stockMinimo').value = item.stockMinimo;
+                document.getElementById('unidad').value = item.unidad;
+                document.getElementById('ubicacion').value = item.ubicacion || '';
+                
+                const modal = new bootstrap.Modal(document.getElementById('itemModal'));
+                modal.show();
+            }
+
+            saveItem() {
+                const form = document.getElementById('itemForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const item = {
+                    id: document.getElementById('itemId').value ? 
+                        parseInt(document.getElementById('itemId').value) : 
+                        Date.now(),
+                    codigo: document.getElementById('codigo').value,
+                    nombre: document.getElementById('nombre').value,
+                    categoria: document.getElementById('categoria').value,
+                    stock: parseInt(document.getElementById('stock').value),
+                    stockMinimo: parseInt(document.getElementById('stockMinimo').value),
+                    unidad: document.getElementById('unidad').value,
+                    ubicacion: document.getElementById('ubicacion').value
+                };
+                
+                if (document.getElementById('itemId').value) {
+                    // Actualizar
+                    const index = this.inventario.findIndex(i => i.id === item.id);
+                    if (index !== -1) {
+                        this.inventario[index] = item;
+                    }
+                } else {
+                    // Nuevo
+                    this.inventario.push(item);
+                }
+                
+                this.saveData('inventario', this.inventario);
+                
+                bootstrap.Modal.getInstance(document.getElementById('itemModal')).hide();
+                
+                if (document.getElementById('content-area').innerHTML.includes('Inventario')) {
+                    this.showInventario();
+                }
+                
+                this.showToast('Elemento guardado correctamente', 'success');
+            }
+
+            deleteItem(id) {
+                if (confirm('¿Está seguro de eliminar este elemento? Esta acción no se puede deshacer.')) {
+                    this.inventario = this.inventario.filter(i => i.id !== id);
+                    this.saveData('inventario', this.inventario);
+                    this.showInventario();
+                    this.showToast('Elemento eliminado', 'warning');
+                }
+            }
+
+            ajustarStock(id) {
+                const item = this.inventario.find(i => i.id === id);
+                if (!item) return;
+                
+                const nuevoStock = prompt(`Ajustar stock para ${item.nombre}\nStock actual: ${item.stock}\nIngrese nuevo valor:`, item.stock);
+                if (nuevoStock !== null && !isNaN(nuevoStock)) {
+                    item.stock = parseInt(nuevoStock);
+                    this.saveData('inventario', this.inventario);
+                    this.showInventario();
+                    this.showToast('Stock actualizado', 'success');
+                }
+            }
+
+            // ====================
+            // GESTIÓN DE ENTREGAS
+            // ====================
+            addEntregaItem() {
+                const modal = new bootstrap.Modal(document.getElementById('selectItemModal'));
+                modal.show();
+            }
+
+            addSelectedItem() {
+                const select = document.getElementById('selectItem');
+                const cantidadInput = document.getElementById('selectCantidad');
+                
+                if (!select.value || !cantidadInput.value || cantidadInput.value <= 0) {
+                    alert('Seleccione un elemento y una cantidad válida');
+                    return;
+                }
+                
+                const elementoId = parseInt(select.value);
+                const cantidad = parseInt(cantidadInput.value);
+                const elemento = this.inventario.find(e => e.id === elementoId);
+                
+                if (!elemento) {
+                    alert('Elemento no encontrado');
+                    return;
+                }
+                
+                if (cantidad > elemento.stock) {
+                    alert(`No hay suficiente stock. Disponible: ${elemento.stock}`);
+                    return;
+                }
+                
+                // Verificar si ya existe en la lista
+                const existingIndex = this.currentEntregaItems.findIndex(i => i.elementoId === elementoId);
+                if (existingIndex !== -1) {
+                    this.currentEntregaItems[existingIndex].cantidad += cantidad;
+                } else {
+                    this.currentEntregaItems.push({
+                        elementoId,
+                        cantidad,
+                        nombre: elemento.nombre,
+                        codigo: elemento.codigo,
+                        unidad: elemento.unidad
+                    });
+                }
+                
+                this.updateEntregaItemsTable();
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('selectItemModal'));
+                modal.hide();
+                
+                // Limpiar formulario
+                select.value = '';
+                cantidadInput.value = 1;
+                const stockDisponible = document.getElementById('stockDisponible');
+                if (stockDisponible) stockDisponible.textContent = '';
+            }
+
+            updateEntregaItemsTable() {
+                const tbody = document.getElementById('entregaItemsBody');
+                const noItemsMessage = document.getElementById('noItemsMessage');
+                
+                if (this.currentEntregaItems.length === 0) {
+                    if (tbody) tbody.innerHTML = '';
+                    if (noItemsMessage) noItemsMessage.classList.remove('d-none');
+                    return;
+                }
+                
+                if (noItemsMessage) noItemsMessage.classList.add('d-none');
+                
+                if (tbody) {
+                    tbody.innerHTML = this.currentEntregaItems.map((item, index) => {
+                        const elemento = this.inventario.find(e => e.id === item.elementoId);
+                        return `
+                            <tr>
+                                <td>${item.codigo} - ${item.nombre}</td>
+                                <td>${item.cantidad} ${this.getUnidadNombre(item.unidad)}</td>
+                                <td>${elemento?.stock || 0}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-danger" onclick="app.removeEntregaItem(${index})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+
+            removeEntregaItem(index) {
+                this.currentEntregaItems.splice(index, 1);
+                this.updateEntregaItemsTable();
+            }
+
+            finalizarEntrega() {
+                const ordenanzaId = document.getElementById('entregaOrdenanza');
+                const fecha = document.getElementById('entregaFecha');
+                const observaciones = document.getElementById('entregaObservaciones');
+                
+                if (!ordenanzaId || !fecha || !ordenanzaId.value || !fecha.value || this.currentEntregaItems.length === 0) {
+                    alert('Complete todos los campos obligatorios y agregue al menos un elemento');
+                    return;
+                }
+                
+                // Verificar stock disponible
+                for (const item of this.currentEntregaItems) {
+                    const elemento = this.inventario.find(e => e.id === item.elementoId);
+                    if (!elemento || elemento.stock < item.cantidad) {
+                        alert(`Stock insuficiente para ${item.nombre}. Disponible: ${elemento?.stock || 0}`);
+                        return;
+                    }
+                }
+                
+                // Reducir stock
+                for (const item of this.currentEntregaItems) {
+                    const elemento = this.inventario.find(e => e.id === item.elementoId);
+                    if (elemento) {
+                        elemento.stock -= item.cantidad;
+                    }
+                }
+                
+                // Crear entrega
+                const entrega = {
+                    id: Date.now(),
+                    ordenanzaId: parseInt(ordenanzaId.value),
+                    fecha: fecha.value,
+                    items: [...this.currentEntregaItems],
+                    observaciones: observaciones ? observaciones.value : '',
+                    fechaRegistro: new Date().toISOString()
+                };
+                
+                this.entregas.push(entrega);
+                this.saveData('entregas', this.entregas);
+                this.saveData('inventario', this.inventario);
+                
+                this.showToast('Entrega registrada con éxito', 'success');
+                this.showEntregas();
+            }
+
+            verDetalleEntrega(id) {
+                const entrega = this.entregas.find(e => e.id === id);
+                if (!entrega) return;
+                
+                const ordenanza = this.ordenanzas.find(o => o.id === entrega.ordenanzaId);
+                
+                const html = `
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0">Detalle de Entrega</h4>
+                                <button class="btn btn-sm btn-light" onclick="app.showEntregas()">
+                                    <i class="bi bi-arrow-left"></i> Volver
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h5>Información General</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Fecha:</th>
+                                            <td>${new Date(entrega.fecha).toLocaleDateString()}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Miembro:</th>
+                                            <td>${ordenanza?.nombre || 'Desconocido'}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>DNI:</th>
+                                            <td>${ordenanza?.dni || 'N/A'}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Registrado el:</th>
+                                            <td>${new Date(entrega.fechaRegistro).toLocaleString()}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <h5>Elementos Entregados</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Código</th>
+                                            <th>Nombre</th>
+                                            <th>Cantidad</th>
+                                            <th>Unidad</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${entrega.items.map(item => `
+                                            <tr>
+                                                <td>${item.codigo}</td>
+                                                <td>${item.nombre}</td>
+                                                <td>${item.cantidad}</td>
+                                                <td>${this.getUnidadNombre(item.unidad)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            ${entrega.observaciones ? `
+                                <div class="alert alert-light mt-3">
+                                    <h6><i class="bi bi-chat-text"></i> Observaciones:</h6>
+                                    <p class="mb-0">${entrega.observaciones}</p>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="d-flex justify-content-between mt-4">
+                                <button class="btn btn-outline-primary" onclick="app.exportEntregaTXT(${id})">
+                                    <i class="bi bi-file-text"></i> Exportar a TXT
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            // ====================
+            // GESTIÓN DE ORDENANZAS
+            // ====================
+            showNewOrdenanza() {
+                document.getElementById('modalOrdenanzaTitle').textContent = 'Nuevo Miembro';
+                document.getElementById('ordenanzaForm').reset();
+                document.getElementById('ordenanzaId').value = '';
+                document.getElementById('ordenanzaActivo').checked = true;
+                document.getElementById('ordenanzaFechaIngreso').value = new Date().toISOString().split('T')[0];
+                
+                const modal = new bootstrap.Modal(document.getElementById('ordenanzaModal'));
+                modal.show();
+            }
+
+            editOrdenanza(id) {
+                const ordenanza = this.ordenanzas.find(o => o.id === id);
+                if (!ordenanza) return;
+                
+                document.getElementById('modalOrdenanzaTitle').textContent = 'Editar Miembro';
+                document.getElementById('ordenanzaId').value = ordenanza.id;
+                document.getElementById('ordenanzaNombre').value = ordenanza.nombre;
+                document.getElementById('ordenanzaDni').value = ordenanza.dni;
+                document.getElementById('ordenanzaTelefono').value = ordenanza.telefono || '';
+                document.getElementById('ordenanzaEmail').value = ordenanza.email || '';
+                document.getElementById('ordenanzaFechaIngreso').value = ordenanza.fechaIngreso;
+                document.getElementById('ordenanzaTurno').value = ordenanza.turno || 'mañana';
+                document.getElementById('ordenanzaObservaciones').value = ordenanza.observaciones || '';
+                document.getElementById('ordenanzaActivo').checked = ordenanza.activo !== false;
+                
+                const modal = new bootstrap.Modal(document.getElementById('ordenanzaModal'));
+                modal.show();
+            }
+
+            saveOrdenanza() {
+                const form = document.getElementById('ordenanzaForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+                
+                const ordenanza = {
+                    id: document.getElementById('ordenanzaId').value ? 
+                        parseInt(document.getElementById('ordenanzaId').value) : 
+                        Date.now(),
+                    nombre: document.getElementById('ordenanzaNombre').value,
+                    dni: document.getElementById('ordenanzaDni').value,
+                    telefono: document.getElementById('ordenanzaTelefono').value || null,
+                    email: document.getElementById('ordenanzaEmail').value || null,
+                    fechaIngreso: document.getElementById('ordenanzaFechaIngreso').value,
+                    turno: document.getElementById('ordenanzaTurno').value,
+                    observaciones: document.getElementById('ordenanzaObservaciones').value || null,
+                    activo: document.getElementById('ordenanzaActivo').checked
+                };
+                
+                if (document.getElementById('ordenanzaId').value) {
+                    // Actualizar
+                    const index = this.ordenanzas.findIndex(o => o.id === ordenanza.id);
+                    if (index !== -1) {
+                        this.ordenanzas[index] = ordenanza;
+                    }
+                } else {
+                    // Nuevo
+                    this.ordenanzas.push(ordenanza);
+                }
+                
+                this.saveData('ordenanzas', this.ordenanzas);
+                
+                bootstrap.Modal.getInstance(document.getElementById('ordenanzaModal')).hide();
+                this.showOrdenanzas();
+                
+                this.showToast('Miembro guardado correctamente', 'success');
+            }
+
+            toggleOrdenanza(id) {
+                const ordenanza = this.ordenanzas.find(o => o.id === id);
+                if (ordenanza) {
+                    ordenanza.activo = !ordenanza.activo;
+                    this.saveData('ordenanzas', this.ordenanzas);
+                    this.showOrdenanzas();
+                    this.showToast(`Miembro ${ordenanza.activo ? 'activado' : 'desactivado'}`, 'warning');
+                }
+            }
+
+            showHistorialOrdenanza(id) {
+                const ordenanza = this.ordenanzas.find(o => o.id === id);
+                if (!ordenanza) return;
+                
+                const entregasOrdenanza = this.entregas.filter(e => e.ordenanzaId === id);
+                
+                const html = `
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0">Historial de ${ordenanza.nombre}</h4>
+                                <button class="btn btn-sm btn-light" onclick="app.showOrdenanzas()">
+                                    <i class="bi bi-arrow-left"></i> Volver
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h5>Información del Miembro</h5>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Nombre:</th>
+                                            <td>${ordenanza.nombre}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>DNI:</th>
+                                            <td>${ordenanza.dni}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Estado:</th>
+                                            <td>
+                                                <span class="badge bg-${ordenanza.activo ? 'success' : 'warning'}">
+                                                    ${ordenanza.activo ? 'Activo' : 'Inactivo'}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total entregas:</th>
+                                            <td>${entregasOrdenanza.length}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <h5>Entregas Realizadas</h5>
+                            ${entregasOrdenanza.length === 0 ? 
+                                '<p class="text-muted">No hay entregas registradas para este miembro.</p>' :
+                                `
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Elementos</th>
+                                                <th>Observaciones</th>
+                                                <th>Acciones</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${entregasOrdenanza.map(entrega => `
+                                                <tr>
+                                                    <td>${new Date(entrega.fecha).toLocaleDateString()}</td>
+                                                    <td>${entrega.items.length} elementos</td>
+                                                    <td>${entrega.observaciones || '-'}</td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-info" onclick="app.verDetalleEntrega(${entrega.id})">
+                                                            <i class="bi bi-eye"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            `).join('')}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                `
+                            }
+                        </div>
+                    </div>
+                `;
+                
+                document.getElementById('content-area').innerHTML = html;
+            }
+
+            getElementosPorOrdenanza(ordenanzaId) {
+                return this.entregas
+                    .filter(e => e.ordenanzaId === ordenanzaId)
+                    .flatMap(e => e.items);
+            }
+
+            // ====================
+            // EXPORTACIÓN DE DATOS
+            // ====================
+            exportInventarioTXT() {
+                let content = "=== INVENTARIO DE ELEMENTOS DE LIMPIEZA ===\n";
+                content += `Colegio Nuestra Señora del Huerto\n`;
+                content += `Fecha de reporte: ${new Date().toLocaleDateString()}\n`;
+                content += "=".repeat(60) + "\n\n";
+                
+                content += "CÓDIGO | NOMBRE | CATEGORÍA | STOCK | MÍNIMO | UNIDAD | UBICACIÓN\n";
+                content += "-".repeat(90) + "\n";
+                
+                this.inventario.forEach(item => {
+                    const esCritico = item.stock <= item.stockMinimo ? " (!)" : "";
+                    
+                    content += `${item.codigo.padEnd(10)} | ${item.nombre.padEnd(25)} | ${this.getCategoriaNombre(item.categoria).padEnd(15)} | ` +
+                               `${item.stock.toString().padEnd(5)} | ${item.stockMinimo.toString().padEnd(6)} | ` +
+                               `${this.getUnidadNombre(item.unidad).padEnd(10)} | ${item.ubicacion || 'N/A'}${esCritico}\n`;
+                });
+                
+                content += "\n" + "=".repeat(60) + "\n";
+                content += `Total elementos: ${this.inventario.length}\n`;
+                content += `Stock crítico: ${this.getStockCriticos().length}\n`;
+                
+                this.downloadTXT('inventario_completo.txt', content);
+                this.showToast('Inventario exportado a TXT', 'success');
+            }
+
+            exportEntregasTXT() {
+                let content = "=== REGISTRO DE ENTREGAS ===\n";
+                content += `Colegio Nuestra Señora del Huerto\n`;
+                content += `Fecha de reporte: ${new Date().toLocaleDateString()}\n`;
+                content += "=".repeat(60) + "\n\n";
+                
+                this.entregas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha))
+                    .forEach(entrega => {
+                        const ordenanza = this.ordenanzas.find(o => o.id === entrega.ordenanzaId);
+                        const fecha = new Date(entrega.fecha).toLocaleDateString();
+                        
+                        content += `\nENTREGA #${entrega.id}\n`;
+                        content += `Fecha: ${fecha} | Miembro: ${ordenanza?.nombre || 'Desconocido'}\n`;
+                        content += "-".repeat(50) + "\n";
+                        content += "Elementos entregados:\n";
+                        
+                        entrega.items.forEach(item => {
+                            content += `  - ${item.cantidad} ${this.getUnidadNombre(item.unidad)} de ${item.nombre} (${item.codigo})\n`;
+                        });
+                        
+                        content += `Total elementos: ${entrega.items.length}\n`;
+                        
+                        if (entrega.observaciones) {
+                            content += `Observaciones: ${entrega.observaciones}\n`;
+                        }
+                        
+                        content += "\n";
+                    });
+                
+                content += "=".repeat(60) + "\n";
+                content += `Total entregas: ${this.entregas.length}\n`;
+                
+                this.downloadTXT('entregas_completo.txt', content);
+                this.showToast('Entregas exportadas a TXT', 'success');
+            }
+
+            exportStockCriticoTXT() {
+                const criticos = this.getStockCriticos();
+                
+                let content = "=== STOCK CRÍTICO - NECESITA REPOSICIÓN ===\n";
+                content += `Colegio Nuestra Señora del Huerto\n`;
+                content += `Fecha de reporte: ${new Date().toLocaleDateString()}\n`;
+                content += "=".repeat(60) + "\n\n";
+                
+                if (criticos.length === 0) {
+                    content += "¡TODO EN ORDEN! No hay elementos con stock crítico.\n";
+                } else {
+                    content += "Los siguientes elementos tienen stock por debajo del mínimo:\n\n";
+                    
+                    criticos.forEach(item => {
+                        content += `[!] ${item.nombre} (${item.codigo})\n`;
+                        content += `    Stock actual: ${item.stock} | Stock mínimo: ${item.stockMinimo}\n`;
+                        content += `    Categoría: ${this.getCategoriaNombre(item.categoria)}\n`;
+                        content += `    Ubicación: ${item.ubicacion || 'N/A'}\n`;
+                        content += `    Unidad: ${this.getUnidadNombre(item.unidad)}\n`;
+                        content += "\n";
+                    });
+                    
+                    content += `Total elementos críticos: ${criticos.length}\n`;
+                    content += `Se recomienda realizar pedido de reposición urgente.\n`;
+                }
+                
+                this.downloadTXT('stock_critico.txt', content);
+                this.showToast('Stock crítico exportado a TXT', 'success');
+            }
+
+            exportEntregaTXT(id) {
+                const entrega = this.entregas.find(e => e.id === id);
+                if (!entrega) return;
+                
+                const ordenanza = this.ordenanzas.find(o => o.id === entrega.ordenanzaId);
+                
+                let content = "=== COMPROBANTE DE ENTREGA ===\n";
+                content += `Colegio Nuestra Señora del Huerto\n`;
+                content += `Fecha de entrega: ${new Date(entrega.fecha).toLocaleDateString()}\n`;
+                content += `Número de entrega: ${entrega.id}\n`;
+                content += "=".repeat(60) + "\n\n";
+                
+                content += `MIEMBRO: ${ordenanza?.nombre || 'Desconocido'}\n`;
+                content += `DNI: ${ordenanza?.dni || 'N/A'}\n\n`;
+                
+                content += "ELEMENTOS ENTREGADOS:\n";
+                content += "-".repeat(50) + "\n";
+                
+                entrega.items.forEach(item => {
+                    content += `- ${item.cantidad} ${this.getUnidadNombre(item.unidad)} de ${item.nombre}\n`;
+                    content += `  Código: ${item.codigo}\n`;
+                });
+                
+                content += "\n" + "-".repeat(50) + "\n";
+                content += `Total elementos: ${entrega.items.length}\n\n`;
+                
+                if (entrega.observaciones) {
+                    content += `OBSERVACIONES:\n${entrega.observaciones}\n\n`;
+                }
+                
+                content += "RECIBÍ CONFORME:\n";
+                content += "____________________________________\n";
+                content += "Nombre y apellido\n\n";
+                
+                content += "=".repeat(60) + "\n";
+                content += `Emitido el: ${new Date().toLocaleString()}\n`;
+                content += "Responsable del Área de Limpieza\n";
+                
+                this.downloadTXT(`entrega_${id}.txt`, content);
+                this.showToast('Entrega exportada a TXT', 'success');
+            }
+
+            exportBackup() {
+                const backup = {
+                    fecha: new Date().toISOString(),
+                    inventario: this.inventario,
+                    entregas: this.entregas,
+                    ordenanzas: this.ordenanzas
+                };
+                
+                const content = JSON.stringify(backup, null, 2);
+                this.downloadTXT(`backup_${Date.now()}.json`, content);
+                this.showToast('Respaldo descargado correctamente', 'success');
+            }
+
+            downloadTXT(filename, content) {
+                const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            }
+
+            // ====================
+            // UTILIDADES
+            // ====================
+            updateDate() {
+                const now = new Date();
+                const options = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                const dateElement = document.getElementById('current-date');
+                if (dateElement) {
+                    dateElement.textContent = now.toLocaleDateString('es-ES', options);
+                }
+            }
+
+            setActiveMenu(menu) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    if (link.textContent.includes(this.getMenuName(menu))) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            getMenuName(menu) {
+                const nombres = {
+                    'dashboard': 'Dashboard',
+                    'inventario': 'Inventario',
+                    'entregas': 'Entregas',
+                    'ordenanzas': 'Equipo',
+                    'reportes': 'Reportes'
+                };
+                return nombres[menu] || menu;
+            }
+
+            checkAlerts() {
+                const criticos = this.getStockCriticos().length;
+                const alertElement = document.getElementById('alert-count');
+                if (alertElement) {
+                    alertElement.textContent = criticos;
+                }
+            }
+
+            showToast(message, type = 'info') {
+                // Crear toast simple
+                alert(`[${type.toUpperCase()}] ${message}`);
+            }
+
+            filterInventario(searchTerm) {
+                const tbody = document.getElementById('inventarioTable');
+                if (!tbody) return;
+                
+                const filtered = this.inventario.filter(item => 
+                    item.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    item.codigo.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                
+                tbody.innerHTML = filtered.map(item => {
+                    const esCritico = item.stock <= item.stockMinimo;
+                    return `
+                        <tr class="${esCritico ? 'table-danger' : ''}">
+                            <td><strong>${item.codigo}</strong></td>
+                            <td>${item.nombre}</td>
+                            <td>
+                                <span class="badge bg-${this.getCategoriaColor(item.categoria)}">
+                                    ${this.getCategoriaNombre(item.categoria)}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="${esCritico ? 'text-danger fw-bold' : ''}">
+                                    ${item.stock}
+                                </span>
+                            </td>
+                            <td>${item.stockMinimo}</td>
+                            <td>${this.getUnidadNombre(item.unidad)}</td>
+                            <td>${item.ubicacion || 'N/A'}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary btn-action" onclick="app.editItem(${item.id})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-success btn-action" onclick="app.ajustarStock(${item.id})">
+                                        <i class="bi bi-plus-slash-minus"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-action" onclick="app.deleteItem(${item.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            filterByCategory(category) {
+                const tbody = document.getElementById('inventarioTable');
+                if (!tbody) return;
+                
+                const filtered = category ? 
+                    this.inventario.filter(item => item.categoria === category) : 
+                    this.inventario;
+                
+                tbody.innerHTML = filtered.map(item => {
+                    const esCritico = item.stock <= item.stockMinimo;
+                    return `
+                        <tr class="${esCritico ? 'table-danger' : ''}">
+                            <td><strong>${item.codigo}</strong></td>
+                            <td>${item.nombre}</td>
+                            <td>
+                                <span class="badge bg-${this.getCategoriaColor(item.categoria)}">
+                                    ${this.getCategoriaNombre(item.categoria)}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="${esCritico ? 'text-danger fw-bold' : ''}">
+                                    ${item.stock}
+                                </span>
+                            </td>
+                            <td>${item.stockMinimo}</td>
+                            <td>${this.getUnidadNombre(item.unidad)}</td>
+                            <td>${item.ubicacion || 'N/A'}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-primary btn-action" onclick="app.editItem(${item.id})">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-outline-success btn-action" onclick="app.ajustarStock(${item.id})">
+                                        <i class="bi bi-plus-slash-minus"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-action" onclick="app.deleteItem(${item.id})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            getProximasReposicionesHTML() {
+                const proximos = this.inventario
+                    .filter(item => item.stock <= item.stockMinimo * 1.5)
+                    .slice(0, 3);
+                
+                if (proximos.length === 0) {
+                    return '<div class="text-center text-success p-2">No hay reposiciones próximas</div>';
+                }
+                
+                return proximos.map(item => `
+                    <a href="#" class="list-group-item list-group-item-action" onclick="app.editItem(${item.id})">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${item.nombre}</h6>
+                            <small class="text-danger">${item.stock}/${item.stockMinimo}</small>
+                        </div>
+                        <small class="text-muted">${item.codigo} • ${item.ubicacion || 'Sin ubicación'}</small>
+                    </a>
+                `).join('');
+            }
+
+            getCategoriaStatsHTML() {
+                const stats = {};
+                this.inventario.forEach(item => {
+                    if (!stats[item.categoria]) {
+                        stats[item.categoria] = { total: 0, criticos: 0 };
+                    }
+                    stats[item.categoria].total++;
+                    if (item.stock <= item.stockMinimo) {
+                        stats[item.categoria].criticos++;
+                    }
+                });
+                
+                return Object.entries(stats).map(([categoria, data]) => {
+                    return `
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-${this.getCategoriaColor(categoria)}">${this.getCategoriaNombre(categoria)}</span>
+                                <span>${data.total} elementos</span>
+                            </div>
+                            <div class="progress mt-1" style="height: 8px;">
+                                <div class="progress-bar bg-${this.getCategoriaColor(categoria)}" 
+                                     style="width: ${(data.criticos / data.total) * 100}%">
+                                </div>
+                            </div>
+                            <small class="text-muted">${data.criticos} críticos</small>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            getTopElementosStatsHTML() {
+                const entregasPorElemento = {};
+                this.entregas.forEach(entrega => {
+                    entrega.items.forEach(item => {
+                        if (!entregasPorElemento[item.elementoId]) {
+                            entregasPorElemento[item.elementoId] = 0;
+                        }
+                        entregasPorElemento[item.elementoId] += item.cantidad;
+                    });
+                });
+                
+                const top = Object.entries(entregasPorElemento)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 5)
+                    .map(([id, cantidad]) => {
+                        const elemento = this.inventario.find(e => e.id == id);
+                        return elemento ? { ...elemento, cantidad } : null;
+                    })
+                    .filter(Boolean);
+                
+                if (top.length === 0) {
+                    return '<p class="text-muted">No hay datos de entregas aún.</p>';
+                }
+                
+                const maxCantidad = Math.max(...top.map(item => item.cantidad));
+                
+                return top.map(item => `
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>${item.nombre}</span>
+                            <span class="badge bg-primary">${item.cantidad} ${this.getUnidadNombre(item.unidad)}</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-primary" 
+                                 style="width: ${(item.cantidad / maxCantidad) * 100}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">Código: ${item.codigo}</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ====================
+        // INICIALIZACIÓN
+        // ====================
+        let app;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            app = new HuertoCleanApp();
+            window.app = app;
+        });
+    </script>
+</body>
+</html>
